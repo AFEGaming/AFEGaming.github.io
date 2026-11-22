@@ -5,34 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Daire Hesaplama</title>
 <style>
+  [hidden] { display: none !important; }
   body {
     font-family: Arial, sans-serif;
     background: #1e1e2f;
     color: #fff;
     display: flex;
     justify-content: center;
-    align-items: flex-start;
+    align-items: center;
     min-height: 100vh;
     margin: 0;
     padding: 20px;
+    box-sizing: border-box;
   }
   .container {
     background: #2b2b3d;
     padding: 20px 30px;
     border-radius: 12px;
-    max-width: 400px;
+    max-width: 420px;
     width: 100%;
     box-shadow: 0 5px 20px rgba(0,0,0,0.5);
   }
-  h1 {
-    text-align: center;
-    margin-bottom: 20px;
-  }
-  label {
-    display: block;
-    margin: 15px 0 5px;
-  }
-  input[type="number"] {
+  h1 { text-align: center; margin-bottom: 20px; }
+  h2 { font-size: 15px; margin: 0 0 8px; }
+  label { display: block; margin: 15px 0 5px; }
+  input[type="number"], select {
     width: 100%;
     padding: 10px;
     border-radius: 6px;
@@ -40,57 +37,45 @@
     font-size: 16px;
     box-sizing: border-box;
   }
-  .hint {
-    font-size: 12px;
-    color: #aaa;
-  }
+  #precisionCustom { margin-top: 8px; }
+  input.invalid { outline: 2px solid #e57373; }
+  .hint { font-size: 12px; color: #aaa; }
+  :focus-visible { outline: 2px solid #8ab4ff; outline-offset: 2px; }
   button {
-    margin-top: 20px;
-    width: 100%;
-    padding: 12px;
     border: none;
     border-radius: 8px;
     font-size: 16px;
-    background: #4caf50;
-    color: #fff;
     cursor: pointer;
     transition: 0.3s;
+    color: #fff;
   }
-  button:hover {
-    background: #45a049;
-  }
-  .result {
-    margin-top: 20px;
-    background: #3b3b57;
-    padding: 15px;
-    border-radius: 8px;
-  }
-  .result p {
-    margin: 10px 0;
-  }
-  .extra-content {
-    background: #3b3b57;
-    padding: 15px;
-    border-radius: 8px;
-    margin-top: 20px;
-    text-align: center;
-  }
-  .extra-content iframe {
-    width: 100%;
-    height: 200px;
-    border: none;
-    border-radius: 8px;
-  }
-  .extra-content img {
-    width: 100%;
-    object-fit: contain; /* orijinal boyut korunur */
-    border-radius: 6px;
-    margin-top: 15px;
-  }
-  .extra-content p {
-    margin-top: 10px;
-    text-align: center;
-  }
+  #calculate { margin-top: 20px; width: 100%; padding: 12px; background: #4caf50; }
+  #calculate:hover { background: #45a049; }
+  .chips { display: flex; gap: 6px; margin-top: 8px; }
+  .chip { flex: 1 1 0; min-width: 0; min-height: 45px; padding: 0 4px; font-size: 16px; background: #3b3b57; }
+  .chip:hover, .chip.active { background: #55557a; }
+  details { margin-top: 15px; color: #ccc; }
+  summary { cursor: pointer; }
+  .error { margin: 15px 0 0; padding: 10px; background: #5a2a2a; border-radius: 8px; font-size: 14px; }
+  .note { margin: 10px 0 0; font-size: 13px; color: #ffd27a; }
+  .result { margin-top: 20px; background: #3b3b57; padding: 15px; border-radius: 8px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #4a4a6a; }
+  .row:last-of-type { border-bottom: none; }
+  .row .label { font-size: 13px; color: #bbb; }
+  .row .value { font-weight: bold; overflow-wrap: anywhere; }
+  .copy { padding: 4px 10px; font-size: 12px; background: #4a4a6a; flex-shrink: 0; }
+  .copy:hover { background: #5d5d82; }
+  #copyAll { margin-top: 10px; width: 100%; padding: 9px; font-size: 14px; background: #4a4a6a; }
+  #copyAll:hover { background: #5d5d82; }
+  .history { margin-top: 20px; }
+  .history-head { display: flex; justify-content: space-between; align-items: center; }
+  #clearHistory { background: none; color: #aaa; font-size: 12px; padding: 4px; text-decoration: underline; }
+  #historyList { list-style: none; margin: 0; padding: 0; }
+  #historyList button { width: 100%; text-align: left; background: #3b3b57; padding: 8px 12px; margin-top: 6px; font-size: 14px; }
+  #historyList button:hover { background: #4a4a6a; }
+  .extra-content { background: #3b3b57; padding: 15px; border-radius: 8px; margin-top: 20px; text-align: center; }
+  .extra-content img { width: 100%; object-fit: contain; border-radius: 6px; margin-top: 15px; }
+  .extra-content p { margin-top: 10px; text-align: center; }
 </style>
   <link rel="icon" href="../profil.png" type="image/png">
   <link rel="shortcut icon" href="../profil.png" type="image/png">
@@ -98,64 +83,244 @@
 <body>
 <div class="container">
   <h1>Daire Hesaplama</h1>
-  
+
   <label for="width">Çap</label>
-  <input type="number" id="width" placeholder="Örn: 10.5" min="0" step="any">
-  
-  <label for="smoothness">Pürüzsüzlük (Smoothness)<span class="hint">(24 önerilir)</span></label>
-  <input type="number" id="smoothness" placeholder="Örn: 24" min="0.1" step="any">
-  
+  <input type="number" id="width" placeholder="Örn: 10, 10.5" min="0" step="any" inputmode="decimal" autofocus>
+
+  <label for="smoothness">Pürüzsüzlük (Smoothness) <span class="hint">(24 önerilir)</span></label>
+  <input type="number" id="smoothness" placeholder="24 önerilir" min="3" step="any" inputmode="decimal">
+  <div class="chips" id="presets" aria-label="Hazır pürüzsüzlük değerleri"></div>
+
+  <details id="advanced">
+    <summary>Gelişmiş ayarlar</summary>
+    <label for="baseWidth">Varsayılan blok genişliği <span class="hint">(2 varsayılan)</span></label>
+    <input type="number" id="baseWidth" value="2" min="0" step="any" inputmode="decimal">
+    <label for="precision">Yuvarlama <span class="hint">(virgülden sonra kaç basamak; 2 varsayılan)</span></label>
+    <select id="precision">
+      <option value="0">0</option>
+      <option value="1">1</option>
+      <option value="2" selected>2</option>
+      <option value="3">3</option>
+      <option value="4">4</option>
+      <option value="full">Tam hali (yuvarlama yok)</option>
+      <option value="custom">Özel değer…</option>
+    </select>
+    <input type="number" id="precisionCustom" placeholder="Basamak sayısı (0-10)" min="0" max="10" step="1" inputmode="numeric" aria-label="Özel yuvarlama basamak sayısı" hidden>
+  </details>
+
   <button id="calculate">Hesapla</button>
-  
-  <div class="result" id="result" style="display:none;">
-    <p id="blockWidthText"></p>
-    <p id="rotationText"></p>
+
+  <p class="error" id="error" role="alert" hidden></p>
+
+  <div class="result" id="result" aria-live="polite" hidden>
+    <div id="rows"></div>
+    <p class="note" id="note" hidden></p>
+    <button id="copyAll">Tümünü kopyala</button>
   </div>
 
-  <!-- Extra içerik: tek görsel ve açıklama -->
+  <div class="history" id="historyBox" hidden>
+    <div class="history-head">
+      <h2>Son hesaplamalar</h2>
+      <button id="clearHistory">Temizle</button>
+    </div>
+    <ul id="historyList"></ul>
+  </div>
+
   <div class="extra-content">
-  <!-- No video, no iframe xd -->
-
-    <img src="diameter.png" alt="Çap ve pürüzsüzlük">
-
+    <img src="diameter.png" alt="Çap ve pürüzsüzlük" onerror="this.hidden = true">
     <p>Bu görsel çap ve pürüzsüzlük kavramlarını açıklamaktadır. Çap, dairenin bir kenarından diğer kenarına olan mesafeyi ifade eder ve pürüzsüzlük (smoothness) blokların ne kadar küçük açılarla döndüğünü belirler.</p>
   </div>
 </div>
 
 <script>
-function hesapla() {
-    const D = parseFloat(document.getElementById('width').value);
-    const smoothness = parseFloat(document.getElementById('smoothness').value);
+const $ = id => document.getElementById(id);
+const el = {
+  width: $('width'), smooth: $('smoothness'), base: $('baseWidth'), prec: $('precision'), precC: $('precisionCustom'),
+  error: $('error'), result: $('result'), rows: $('rows'), note: $('note'),
+  histBox: $('historyBox'), histList: $('historyList')
+};
+const KEY = 'daire-hesaplama-v2';
+const PRESETS = [12, 16, 24, 32, 48];
+const MAX_HISTORY = 8;
+let state = { history: [], base: '2', precision: '2', precC: '' };
+let lastText = '';
 
-    if(isNaN(D) || isNaN(smoothness) || smoothness <= 0 || D <= 0){
-        alert("Lütfen geçerli değerler girin!");
-        return;
-    }
+try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
-    // Block Width hesaplama
-    const angleRadians = (180 / smoothness) * (Math.PI / 180);
-    const blockWidth = D * Math.tan(angleRadians);
-    const blockWidthRounded = Math.round(blockWidth * 100) / 100;
-
-    // Offset / width scale
-    const oneSide = Math.round((blockWidthRounded - 2) * 100) / 100;
-    const twoSides = Math.round(oneSide / 2 * 100) / 100; // iki tarafta eşit
-
-    const ekleCikar = oneSide > 0 ? "ekle" : (oneSide < 0 ? "çıkar" : "0");
-
-    // Rotation
-    const rotation = Math.round((360 / smoothness) * 100) / 100;
-
-    // Gösterim
-    const blockWidthText = `Genişlik Ölçeği = (Tek Taraf = ${oneSide} ${ekleCikar}) (İki Taraf = ${twoSides} ${ekleCikar})`;
-    const rotationText = `Dönme Açısı = ${rotation}`;
-
-    document.getElementById('blockWidthText').textContent = blockWidthText;
-    document.getElementById('rotationText').textContent = rotationText;
-    document.getElementById('result').style.display = 'block';
+// p = basamak sayısı; p === null ise yuvarlama yok (tam hali).
+// Gereksiz sıfırları ve "-0" durumunu temizler.
+function fmt(v, p) {
+  const n = p === null ? Number(v.toPrecision(15)) : Number(v.toFixed(p));
+  return String(Object.is(n, -0) ? 0 : n);
 }
 
-document.getElementById('calculate').addEventListener('click', hesapla);
+function sideText(x, p) {
+  if (Number(fmt(x, p)) === 0) return 'Değişiklik yok';
+  return fmt(Math.abs(x), p) + (x > 0 ? ' ekle' : ' çıkar');
+}
+
+// Girişleri okur ve doğrular.
+function read() {
+  if (el.width.value === '' || el.smooth.value === '') return { empty: true };
+  const D = parseFloat(el.width.value);
+  const N = parseFloat(el.smooth.value);
+  const base = parseFloat(el.base.value);
+  if (!isFinite(D) || D <= 0) return { error: 'Çap 0’dan büyük bir sayı olmalı.', field: el.width };
+  if (!isFinite(N) || N < 3) return { error: 'Pürüzsüzlük en az 3 olmalı. 24 değeri önerilir.', field: el.smooth };
+  if (!isFinite(base) || base < 0) return { error: 'Varsayılan blok genişliği 0 veya daha büyük bir sayı olmalı.', field: el.base };
+  let p;
+  if (el.prec.value === 'full') {
+    p = null;
+  } else if (el.prec.value === 'custom') {
+    p = parseFloat(el.precC.value);
+    if (!Number.isInteger(p) || p < 0 || p > 10) return { error: 'Özel yuvarlama 0 ile 10 arasında bir tam sayı olmalı.', field: el.precC };
+  } else {
+    p = parseInt(el.prec.value, 10);
+  }
+  return { D, N, base, p };
+}
+
+// Eski sürümle aynı sırada yuvarlar: önce blok genişliği, sonra fark, sonra yarısı.
+function compute({ D, N, base, p }) {
+  const rnd = x => p === null ? x : Math.round(x * 10 ** p) / 10 ** p;
+  const blockWidth = rnd(D * Math.tan(Math.PI / N)); // çevreleyen çokgenin kenar uzunluğu
+  const diff = rnd(blockWidth - base);
+  return { blockWidth, diff, half: rnd(diff / 2), rotation: rnd(360 / N) };
+}
+
+function render(v) {
+  const r = compute(v), p = v.p;
+  const rows = [
+    ['Genişlik Ölçeği (Tek Taraftan)', sideText(r.diff, p), fmt(Math.abs(r.diff), p)],
+    ['Genişlik Ölçeği (İki Taraftan)', sideText(r.half, p), fmt(Math.abs(r.half), p)],
+    ['Dönme Açısı', fmt(r.rotation, p), fmt(r.rotation, p)],
+    ['Genişlik Ölçeği Sonrası Blok Genişliği', fmt(r.blockWidth, p), fmt(r.blockWidth, p)]
+  ];
+  el.rows.replaceChildren();
+  rows.forEach(([label, text, copyVal]) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const left = document.createElement('div');
+    const l = document.createElement('div'); l.className = 'label'; l.textContent = label;
+    const val = document.createElement('div'); val.className = 'value'; val.textContent = text;
+    left.append(l, val);
+    const btn = document.createElement('button');
+    btn.className = 'copy'; btn.textContent = 'Kopyala';
+    btn.setAttribute('aria-label', label + ' değerini kopyala');
+    btn.addEventListener('click', () => copy(copyVal, btn));
+    row.append(left, btn);
+    el.rows.append(row);
+  });
+  lastText = rows.map(([label, text]) => label + ' = ' + text).join('\n');
+  const notes = [];
+  if (!Number.isInteger(v.N)) notes.push('Pürüzsüzlük tam sayı değil; daire tam kapanmayabilir.');
+  el.note.textContent = notes.join(' ');
+  el.note.hidden = notes.length === 0;
+  el.result.hidden = false;
+}
+
+function setError(msg, field) {
+  [el.width, el.smooth, el.base, el.precC].forEach(i => i.classList.remove('invalid'));
+  if (msg) {
+    el.error.textContent = msg;
+    el.error.hidden = false;
+    if (field) field.classList.add('invalid');
+    el.result.hidden = true;
+  } else {
+    el.error.hidden = true;
+  }
+}
+
+// explicit = true: Hesapla düğmesi veya Enter. Geçmişe eklenir, hatalar gösterilir.
+function run(explicit) {
+  const v = read();
+  if (v.empty) {
+    setError(explicit ? 'Çap ve pürüzsüzlük değerlerini girin.' : '', explicit ? (el.width.value === '' ? el.width : el.smooth) : null);
+    if (!explicit) el.result.hidden = true;
+    return;
+  }
+  if (v.error) { setError(v.error, v.field); return; }
+  setError('');
+  render(v);
+  if (explicit) addHistory(v);
+}
+
+function addHistory(v) {
+  const entry = { D: v.D, N: v.N };
+  state.history = [entry, ...state.history.filter(h => !(h.D === entry.D && h.N === entry.N))].slice(0, MAX_HISTORY);
+  save();
+  renderHistory();
+}
+
+function renderHistory() {
+  el.histList.replaceChildren();
+  el.histBox.hidden = state.history.length === 0;
+  state.history.forEach(h => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.textContent = 'Çap ' + h.D + ', pürüzsüzlük ' + h.N;
+    b.addEventListener('click', () => {
+      el.width.value = h.D; el.smooth.value = h.N;
+      syncChips(); run(false);
+    });
+    li.append(b);
+    el.histList.append(li);
+  });
+}
+
+async function copy(text, btn) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    const t = document.createElement('textarea');
+    t.value = text; document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); } catch (_) {}
+    t.remove();
+  }
+  const old = btn.textContent;
+  btn.textContent = 'Kopyalandı';
+  setTimeout(() => { btn.textContent = old; }, 1200);
+}
+
+function syncChips() {
+  document.querySelectorAll('.chip').forEach(c =>
+    c.classList.toggle('active', parseFloat(el.smooth.value) === Number(c.dataset.v)));
+}
+
+function syncPrec() { el.precC.hidden = el.prec.value !== 'custom'; }
+
+// Başlangıç
+PRESETS.forEach(n => {
+  const c = document.createElement('button');
+  c.className = 'chip'; c.type = 'button'; c.textContent = n; c.dataset.v = n;
+  c.addEventListener('click', () => { el.smooth.value = n; syncChips(); run(false); });
+  $('presets').append(c);
+});
+
+el.base.value = state.base;
+el.prec.value = state.precision;
+if (!el.prec.value) el.prec.value = '2';
+el.precC.value = state.precC;
+syncPrec();
+if (el.base.value !== '2' || el.prec.value !== '2') $('advanced').open = true;
+
+[el.width, el.smooth, el.base, el.precC].forEach(i => {
+  i.addEventListener('input', () => { syncChips(); run(false); });
+  i.addEventListener('keydown', e => { if (e.key === 'Enter') run(true); });
+});
+el.prec.addEventListener('change', () => {
+  state.precision = el.prec.value; save(); syncPrec();
+  if (el.prec.value === 'custom') el.precC.focus();
+  run(false);
+});
+el.precC.addEventListener('input', () => { state.precC = el.precC.value; save(); });
+el.base.addEventListener('change', () => { state.base = el.base.value; save(); });
+$('calculate').addEventListener('click', () => run(true));
+$('copyAll').addEventListener('click', e => copy(lastText, e.currentTarget));
+$('clearHistory').addEventListener('click', () => { state.history = []; save(); renderHistory(); });
+
+renderHistory();
 </script>
 </body>
 </html>
