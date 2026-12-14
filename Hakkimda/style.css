@@ -1,0 +1,119 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #121212;
+    color: #e0e0e0;
+    margin: 0;
+    padding: 0;
+}
+
+.top-left-button {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    padding: 10px 20px;
+    display: inline-block;
+    background-color: #323232;
+    color: #ddd;
+    text-decoration: none;
+    border: none;
+    border-radius: 5px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.top-left-button:hover {
+    background-color: #454545;
+}
+
+section.about-me {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 85%;
+    max-width: 1050px;
+    margin: 25px auto;
+    padding: 30px 45px;
+    background-color: #292929;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+}
+
+.profile-picture img {
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 50%;
+    margin-bottom: 10px;
+}
+
+.about-text {
+    width: 100%;
+    max-width: 900px;
+    margin-bottom: 20px;
+}
+
+.about-text h1 {
+    font-size: 2rem;
+    text-align: center;
+    margin-bottom: 25px;
+    color: #e0e0e0;
+}
+
+.about-text p {
+    font-size: 1rem;
+    line-height: 1.75;
+    text-align: left;
+    margin-bottom: 18px;
+    color: #c0c0c0;
+}
+
+.social-links {
+    display: flex;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+.social-icon {
+    text-decoration: none;
+    font-size: 1rem;
+    color: #0099ff;
+    transition: color 0.2s;
+}
+
+.social-icon:hover {
+    color: #55b5ff;
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid #0099ff;
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+    section.about-me {
+        width: auto;
+        margin: 15px;
+        padding: 25px 20px;
+    }
+
+    .profile-picture img {
+        width: 115px;
+        height: 115px;
+    }
+
+    .about-text h1 {
+        font-size: 1.6rem;
+    }
+
+    .about-text p {
+        font-size: 0.95rem;
+        line-height: 1.7;
+    }
+}
